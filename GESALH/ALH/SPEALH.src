@@ -1,0 +1,61 @@
+######################################################
+## PROGRAMME SPEALH : SPECIFIQUE ACTION ALISTE
+## 16/12/26 - BKV - CHOIX DE LA LANGUE POUR REQUETES TRADUISIBLES
+######################################################
+
+$ACTION
+Case ACTION
+    When "INIT" : Gosub INIT_LANG
+    When "FIN"  : Gosub RESTORE_LANG
+Endcase
+Return
+
+$INIT_LANG
+# BKV : Verification si la requete lancee est traduisible (depuis GESALH ou via parametre action)
+Local Char WCOD(20)
+If dim([M:ALH0]COD) > 0 : WCOD = [M:ALH0]COD : Endif
+If WCOD = "" & dim(PARAM) > 0 : WCOD = PARAM(1) : Endif
+
+If func SPEALH.YEST_TRADUISIBLE(WCOD) = 1
+    If dim(GSAV_LANG) <= 0
+        Global Char GSAV_LANG(GLONLAN)
+    Endif
+
+    # BKV : N ouvre la fenetre de choix qu une seule fois (si GSAV_LANG est encore vide)
+    If GSAV_LANG = ""
+        GSAV_LANG = GLANGUE
+
+        Local Char YLANG(GLONLAN)
+        Local Integer OK
+        YLANG = GLANGUE
+        OK = 0
+
+        # BKV : Ouverture de la fenetre de selection de langue
+        Call SAICAR(YLANG, "Choix de la langue", "Langue d edition", "LAN", 0, GLONLAN, "", OK) From GESECRAN
+
+        # BKV : Bascule de la langue moteur (adxlang) et applicative (GLANGUE)
+        If OK = 2 & YLANG <> ""
+            YLANG = toupper(YLANG)
+            adxlang = YLANG
+            GLANGUE = YLANG
+        Endif
+    Endif
+Endif
+Return
+
+$RESTORE_LANG
+# BKV : Restauration de la langue d origine de l utilisateur a la fermeture de la requete
+If dim(GSAV_LANG) > 0 & GSAV_LANG <> ""
+    adxlang = GSAV_LANG
+    GLANGUE = GSAV_LANG
+    GSAV_LANG = ""
+Endif
+Return
+
+# BKV : Fonction centralisee listant les requetes avec choix de langue (toujours en fin de traitement)
+Funprog YEST_TRADUISIBLE(WCOD)
+Value Char WCOD
+If find(WCOD, "YRAL")
+    End 1
+Endif
+End 0
