@@ -1,0 +1,46 @@
+######################################################
+## PROGRAMME SUBALH9 : UTILISATION DES REQUETES ET CR
+## CREATION JLE - 01/02/2022
+######################################################
+
+$ACTION 
+Case ACTION 
+    When "AP_EXEREQ" : Gosub AP_EXEREQ 
+Endcase 
+Return 
+$AP_EXEREQ 
+If func AFNC.ACTIV("YUTIL") > 0 and GHISTO = 0
+    Local Integer Y_OUVYUQ 
+    Y_OUVYUQ = 0 
+    If clalev([YUQ]) = 0 : Local File YUTILREQ [YUQ] : Y_OUVYUQ = 1 : Endif 
+    Trbegin [YUQ] 
+    Read [YUQ]YUQ0 = LISTE 
+    If fstat <> 0 
+        [F:YUQ]COD = LISTE 
+        [F:YUQ]YDATDER = date$ 
+        [F:YUQ]YUTIDER = GUSER 
+        [F:YUQ]YDATPRE = date$ 
+        [F:YUQ]YUTIPRE = GUSER 
+        [F:YUQ]YNBUTIL = 1 
+        Write [YUQ] 
+        If fstat <> 0 
+            Rollback 
+        Else 
+            Commit 
+        Endif 
+    Else 
+        [F:YUQ]YDATDER = date$ 
+        [F:YUQ]YUTIDER = GUSER 
+        [F:YUQ]YNBUTIL += 1 
+        Rewrite [YUQ] 
+        If fstat <> 0 
+            Rollback 
+        Else 
+            Commit 
+        Endif 
+    Endif 
+    
+    If Y_OUVYUQ = 1 : Close File [YUQ] : Endif 
+
+Endif 
+Return 
